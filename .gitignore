@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# private media: baseline videos, family notes, raw recordings
+private/
+
+# python / node
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+
+# runtime
+.cache/
