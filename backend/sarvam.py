@@ -6,11 +6,14 @@ import base64
 import datetime as dt
 import hashlib
 import json
+import logging
 import os
+import random
 import re
 import threading
 import time
 import unicodedata
+from collections import Counter
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -19,6 +22,7 @@ from sarvamai.core.api_error import ApiError
 
 from .scripts import bridge
 
+log = logging.getLogger("padhiba")
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 # Vercel only lets a function write to /tmp.
@@ -52,6 +56,7 @@ class Spend:
 
     def __init__(self) -> None:
         self.lock = threading.Lock()
+        self.unsaved: Counter[str] = Counter()
         self.limit = float(os.getenv("DAILY_BUDGET_INR") or 60)
 
     def _file(self) -> Path:
@@ -62,17 +67,26 @@ class Spend:
         return json.loads(f.read_text()) if f.exists() else {}
 
     def check(self) -> None:
-        if sum(self.today().values()) >= self.limit:
+        with self.lock:
+            spent = sum(self.today().values()) + sum(self.unsaved.values())
+        if spent >= self.limit:
             raise BudgetExceeded(f"Daily Sarvam budget of Rs {self.limit:g} reached")
 
     def add(self, product: str, rupees: float) -> None:
+        """Never fails: the call is already paid for, so its answer must get through."""
         with self.lock:
-            t = self.today()
-            t[product] = round(t.get(product, 0) + rupees, 5)
-            CACHE.mkdir(parents=True, exist_ok=True)
-            tmp = self._file().with_suffix(f".{os.getpid()}.tmp")
-            tmp.write_text(json.dumps(t))
-            os.replace(tmp, self._file())  # a reader never sees a half-written file
+            self.unsaved[product] += rupees
+            try:
+                t = self.today()
+                for k, v in self.unsaved.items():
+                    t[k] = round(t.get(k, 0) + v, 5)
+                CACHE.mkdir(parents=True, exist_ok=True)
+                tmp = self._file().with_suffix(f".{os.getpid()}.tmp")
+                tmp.write_text(json.dumps(t))
+                os.replace(tmp, self._file())  # a reader never sees a half-written file
+                self.unsaved.clear()
+            except OSError as e:  # Windows refuses while another process has the file open
+                log.warning("spend not saved yet, kept in memory: %s", e)
 
 
 spend = Spend()
@@ -210,6 +224,40 @@ def real_words(candidates: list[str], lang_name: str) -> dict[str, float]:
     )
     spend.add("prism", (r.usage.input_tokens or 0) / 1e6 * PRICE_PRISM_PER_1M)
     return {w: r.answers[f"w{i}"].noul for i, w in enumerate(candidates)}
+
+
+def best_word(line: str, options: list[str], lang_name: str) -> int:
+    """Which option fits a line of a note.
+
+    On 18 test choices asked 42 times, sarvam-105b was right all 36 times it
+    answered and ran out of room 6 times. The quick model answers every time but
+    is less steady, so it only steps in then, and two of its answers must agree.
+    """
+    def ask(seed: int, model: str, room: int) -> int | None:
+        order = random.Random(seed).sample(range(len(options)), len(options))
+        listed = "\n".join(f"{n}. {line.replace('{}', options[i])}" for n, i in enumerate(order, 1))
+        r = _call(
+            client().chat.completions_v2, model=model, temperature=0, max_tokens=room,
+            messages=[{"role": "user", "content":
+                       f"One word in a handwritten {lang_name} note was hard to read. Which sentence is natural, correct {lang_name}?\n"
+                       f"{listed}\nReply with only the number."}],
+        )
+        if r.usage:
+            spend.add("sarvam-105b", (r.usage.prompt_tokens * PRICE_CHAT_PER_1M[0] + r.usage.completion_tokens * PRICE_CHAT_PER_1M[1]) / 1e6)
+        m = re.search(r"\d+", r.choices[0].message.content or "")
+        n = int(m[0]) if m else 0
+        return order[n - 1] if 1 <= n <= len(order) else None
+
+    best = ask(0, "sarvam-105b", 3000)
+    if best is not None:
+        return best
+    votes: Counter[int] = Counter()
+    for seed in range(3):
+        votes[ask(seed, "sarvam-105b-conversations", 10) or 0] += 1
+        if max(votes.values()) == 2:
+            break
+    # on a tie, prefer the option more readings had
+    return max(votes, key=lambda i: (votes[i], -i))
 
 
 def start_reading(image: bytes, filename: str, mime: str, lang: str, handwritten: bool) -> str:

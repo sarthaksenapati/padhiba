@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, say, type Language, type Letter, type Plan, type Word } from "./api";
+import { api, joinParts, preparePhoto, say, turnPhoto, type Language, type Letter, type Plan, type Word } from "./api";
 import { Lesson } from "./Lesson";
 import { Payoff } from "./Payoff";
 
@@ -22,6 +22,7 @@ export function App() {
   const [s, setS] = useState<Saved>(load);
   const [langs, setLangs] = useState<Language[]>([]);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [parts, setParts] = useState<string[][]>([]);
   const [view, setView] = useState<"home" | "confirm" | "path" | "lesson" | "payoff">(s.plan ? "path" : "home");
   const [error, setError] = useState("");
   const patch = (p: Partial<Saved>) => setS((old) => ({ ...old, ...p }));
@@ -54,10 +55,10 @@ export function App() {
           <Home langs={langs} lang={lang} bridge={s.bridge}
             onLang={(code) => patch({ lang: code, bridge: sameScript(code, s.bridge) ? "latin" : s.bridge })}
             onBridge={(bridge) => patch({ bridge })}
-            onText={(text, url) => { patch({ text }); setPhoto(url); setView("confirm"); }} />
+            onText={(text, url, p = []) => { patch({ text }); setPhoto(url); setParts(p); setView("confirm"); }} />
         )}
         {view === "confirm" && lang && (
-          <Confirm lang={lang} text={s.text} photo={photo} onBack={() => setView("home")} onGo={begin} />
+          <Confirm lang={lang} text={s.text} parts={parts} photo={photo} onPhoto={setPhoto} onBack={() => setView("home")} onGo={begin} />
         )}
         {view === "path" && s.plan && (
           <Path plan={s.plan} known={known} done={s.done} lang={s.lang}
@@ -84,7 +85,7 @@ const sameScript = (a: string, b: string) => a === b || [a, b].every((x) => x ==
 
 function Home({ langs, lang, bridge, onLang, onBridge, onText }: {
   langs: Language[]; lang: Language; bridge: string;
-  onLang: (c: string) => void; onBridge: (c: string) => void; onText: (t: string, photo: string | null) => void;
+  onLang: (c: string) => void; onBridge: (c: string) => void; onText: (t: string, photo: string | null, parts?: string[][]) => void;
 }) {
   const [hand, setHand] = useState(true);
   const [busy, setBusy] = useState("");
@@ -92,11 +93,13 @@ function Home({ langs, lang, bridge, onLang, onBridge, onText }: {
 
   async function pick(file: File | undefined) {
     if (!file) return;
-    const url = URL.createObjectURL(file);
     setError("");
-    setBusy(url);
     try {
-      onText(await api.readPhoto(file, lang.code, hand), url);
+      const views = await preparePhoto(file, hand);
+      const url = URL.createObjectURL(views[0]);
+      setBusy(url);
+      const parts = await api.readPhoto(views, lang.code, hand);
+      onText(joinParts(parts), url, parts);
     } catch (e) {
       setError((e as Error).message);
       setBusy("");
@@ -177,10 +180,19 @@ function FirstWord({ lang, bridge }: { lang: Language; bridge: string }) {
   );
 }
 
-function Confirm({ lang, text, photo, onBack, onGo }: {
-  lang: Language; text: string; photo: string | null; onBack: () => void; onGo: (t: string) => Promise<void>;
+function Confirm({ lang, text, parts, photo, onPhoto, onBack, onGo }: {
+  lang: Language; text: string; parts: string[][]; photo: string | null; onPhoto: (url: string) => void; onBack: () => void; onGo: (t: string) => Promise<void>;
 }) {
   const [draft, setDraft] = useState(text);
+  const [picks, setPicks] = useState(() => parts.map((p) => p[0]));
+  const unsure = parts.map((p, i) => ({ options: p, i })).filter((u) => u.options.length > 1);
+  const untouched = draft === joinParts(picks.map((w) => [w])); // choices make sense only until the text is edited by hand
+  const choose = (i: number, w: string) => {
+    const next = picks.map((p, k) => (k === i ? w : p));
+    setPicks(next);
+    setDraft(joinParts(next.map((x) => [x])));
+    say(w, lang.code).catch(() => {});
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -188,10 +200,27 @@ function Confirm({ lang, text, photo, onBack, onGo }: {
       <h2>{photo ? "Here is what the photo says" : "Your note"}</h2>
       {photo && <p>If someone who reads {lang.name} is nearby, ask them to check it. You can edit it here.</p>}
       <div className={photo ? "side" : ""}>
-        {photo && <img src={photo} alt="Your note" />}
+        {photo && (
+          <div>
+            <img src={photo} alt="Your note" />
+            <button className="quiet" onClick={() => turnPhoto(photo).then(onPhoto, () => setError("The photo could not be turned."))}>Turn photo</button>
+          </div>
+        )}
         <textarea lang={lang.code} className="script" value={draft} maxLength={600} rows={6} aria-label={`Note in ${lang.name}`}
           placeholder={`Paste something in ${lang.name}`} onChange={(e) => setDraft(e.target.value)} />
       </div>
+      {unsure.length > 0 && untouched && (
+        <div className="unsure">
+          <p>{unsure.length === 1 ? "This word was" : "These words were"} hard to read. Tap to hear each one, and leave the one that sounds right.</p>
+          {unsure.map((u) => (
+            <div key={u.i} role="group" aria-label="Pick the right word">
+              {u.options.map((w) => (
+                <button key={w} className="script" lang={lang.code} aria-pressed={picks[u.i] === w} onClick={() => choose(u.i, w)}>{w}</button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="row">
         <button className="quiet" onClick={onBack}>Back</button>

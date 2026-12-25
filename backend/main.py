@@ -8,6 +8,7 @@ import time
 import uuid
 from collections import defaultdict, deque
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
@@ -16,6 +17,7 @@ from pydantic import BaseModel, Field
 from sarvamai.core.api_error import ApiError
 
 from . import path, sarvam, scoring
+from .settle import settle
 from .samples import FIRST_WORD, SAMPLES
 from .scripts import LANGUAGES, bridge, kind, normalise, sayable, units, words
 
@@ -89,7 +91,7 @@ def first_word(lang: str, to: str):
 
 @app.post("/api/photo")
 def photo(req: Request, file: UploadFile = File(), lang: str = Form(), handwritten: bool = Form(False)):
-    limit(req, "photo", 8, 600)
+    limit(req, "photo", 24, 600)  # a handwritten note is read three times
     check_lang(lang)
     if file.content_type not in IMAGE_TYPES:
         raise HTTPException(415, "Use a JPG or PNG photo.")
@@ -102,7 +104,7 @@ def photo(req: Request, file: UploadFile = File(), lang: str = Form(), handwritt
 
 @app.get("/api/photo/{job}")
 def photo_result(req: Request, job: str, lang: str):
-    limit(req, "poll", 60, 60)
+    limit(req, "poll", 90, 60)
     check_lang(lang)
     try:
         uuid.UUID(job)  # unguessable, and the only thing that identifies a photo
@@ -112,6 +114,33 @@ def photo_result(req: Request, job: str, lang: str):
     if state == "done" and not words(text, lang):
         return {"state": "empty", "text": ""}
     return {"state": state, "text": text[:MAX_TEXT]}
+
+
+class ReadsIn(BaseModel):
+    reads: list[Annotated[str, Field(max_length=MAX_TEXT)]] = Field(min_length=1, max_length=3)
+    lang: str
+
+
+@app.post("/api/settle")
+def settle_reads(req: Request, b: ReadsIn):
+    """Several readings of one note, as parts. The best option of each comes first."""
+    limit(req, "settle", 8, 600)
+    name = LANGUAGES[check_lang(b.lang)].name
+
+    busy = False
+
+    def pick(line: str, options: list[str]) -> int:
+        nonlocal busy
+        if busy:  # do not make the visitor wait through more retries
+            return 0
+        try:
+            return sarvam.best_word(line, options, name)
+        except (ApiError, sarvam.BudgetExceeded) as e:
+            busy = True
+            log.warning("word choice fell back to the vote: %s", getattr(e, "status_code", e))
+            return 0  # keep what most readings had
+
+    return {"parts": settle(b.reads, pick)}
 
 
 class PathIn(BaseModel):

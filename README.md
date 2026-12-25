@@ -24,16 +24,22 @@ If you see ଦୁଧ (milk) and say *khiro*, the everyday Odia word for milk, Pa
 
 | Product | Job |
 |---|---|
-| Document AI | Reads the photo, printed or handwritten |
+| Document AI | Reads the photo, printed or handwritten. A handwritten note is read three times, framed differently |
 | Saaras v4 | Hears the learner, in verbatim mode |
 | Bulbul v4 Flash (v3 for Malayalam) | Says letters, words and lines |
 | Prism | Spots "right meaning, different word", and rejects practice words that are not real |
-| Sarvam 105B | Suggests extra practice words, which code and Prism then filter |
+| Sarvam 105B | Suggests extra practice words, which code and Prism then filter. Picks between readings of a hard handwritten word |
 | Sarvam-Translate and Mayura | Meanings, shown only after the attempt |
 
 ## Languages
 
 Odia, Hindi, Bengali, Gujarati, Punjabi, Marathi, Tamil, Telugu, Kannada and Malayalam. In each one, an automated browser run (`eval/e2e.py`) goes from the sample note to the last line, with Bulbul standing in for the reader. Only Odia has been tried with a human voice so far, and the other sample notes still need checking by native readers.
+
+## Reading handwriting
+
+One reading of a handwritten note usually got a word or two wrong, and which words changed with the framing. So the app cuts away blank paper, reads three views, and keeps every word they agree on. Where they differ, Sarvam 105B picks from what was actually read; it cannot add a word. The learner sees those words too, and can tap to hear each version and switch, because they already speak the language.
+
+Tested on one real 17-word Odia note, as six versions of the same photo (turned, shadowed, further away): 24 single readings mostly got 15 or 16 words right, and the finished step got all 17 in all six. It was tuned on that same note, so expect it to do less well on other handwriting.
 
 ## How the listening works
 

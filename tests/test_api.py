@@ -1,5 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from fastapi.testclient import TestClient
+from sarvamai.core.api_error import ApiError
 
 from backend import main, sarvam
 
@@ -69,7 +72,7 @@ def test_budget_and_rate_limit(api, monkeypatch):
     monkeypatch.setattr(sarvam.spend, "limit", 0)
     monkeypatch.setattr(sarvam, "client", lambda: type("C", (), {"text": type("T", (), {"translate": None})})())
     assert api.get("/api/meaning", params={"text": "ଘଘଘଘ", "lang": OD}).status_code == 503
-    codes = [api.get("/api/photo/none", params={"lang": OD}).status_code for _ in range(61)]
+    codes = [api.get("/api/photo/none", params={"lang": OD}).status_code for _ in range(91)]
     assert codes[0] == 404
     assert codes[-1] == 429
 
@@ -86,3 +89,55 @@ def test_meaning_skips_a_word_that_was_only_respelled(monkeypatch):
                ("ମା", "sarvam-translate:v1"): "Ma", ("ମା", "mayura:v1"): "Maa"}
     monkeypatch.setattr(sarvam, "_translate", lambda t, _, m: answers[t, m])
     assert [sarvam.meaning(w, OD) for w in ("ଖରା", "ଆମ", "ମା")] == ["Sun", "Our", ""]
+
+
+def test_spend_survives_a_locked_file_and_many_threads(tmp_path, monkeypatch):
+    monkeypatch.setattr(sarvam, "CACHE", tmp_path)
+    s = sarvam.Spend()
+    real = sarvam.os.replace
+
+    def locked(*_):
+        raise PermissionError("in use")
+
+    monkeypatch.setattr(sarvam.os, "replace", locked)
+    s.add("a", 1)  # no exception, and still counted
+    s.limit = 1
+    with pytest.raises(sarvam.BudgetExceeded):
+        s.check()
+    s.limit = 1000
+    monkeypatch.setattr(sarvam.os, "replace", real)
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(lambda _: (s.add("a", 1), s.check()), range(100)))
+    assert sum(s.today().values()) + sum(s.unsaved.values()) == 101
+
+
+def test_settle_falls_back_to_the_vote(api, monkeypatch):
+    def busy(*_):
+        raise ApiError(status_code=429)
+
+    monkeypatch.setattr(sarvam, "best_word", busy)
+    r = api.post("/api/settle", json={"reads": ["ମା ଆଜି", "ମା ଆଜ", "ମା ଆଜି"], "lang": OD})
+    assert r.json() == {"parts": [["ମା"], ["ଆଜି", "ଆଜ"]]}
+    assert api.post("/api/settle", json={"reads": [], "lang": OD}).status_code == 422
+
+
+def test_best_word_uses_the_quick_model_only_when_the_other_has_no_answer(monkeypatch):
+    asked = []
+
+    def fake(answers):
+        def create(model, messages, **_):
+            asked.append(model)
+            lines = messages[0]["content"].splitlines()
+            word = answers[model]
+            n = next((x.split(".")[0] for x in lines if word and x.endswith(word)), None)
+            msg = type("M", (), {"content": n})
+            return type("R", (), {"usage": None, "choices": [type("C", (), {"message": msg})]})
+        monkeypatch.setattr(sarvam, "client", lambda: type("C", (), {"chat": type("H", (), {"completions_v2": staticmethod(create)})}))
+        monkeypatch.setattr(sarvam, "_call", lambda fn, **kw: fn(**kw))
+
+    fake({"sarvam-105b": "ଆଜି"})
+    assert sarvam.best_word("ମା {}", ["ଆଜ", "ଆଜି"], "Odia") == 1 and asked == ["sarvam-105b"]
+    asked.clear()
+    fake({"sarvam-105b": None, "sarvam-105b-conversations": "ଆଜି"})
+    assert sarvam.best_word("ମା {}", ["ଆଜ", "ଆଜି"], "Odia") == 1
+    assert asked == ["sarvam-105b"] + ["sarvam-105b-conversations"] * 2
