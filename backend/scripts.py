@@ -246,3 +246,25 @@ def bridge(text: str, lang: str, known: str) -> str:
                 break
         # unassigned (a nukta in Tamil, say): the sound has no sign, so drop it
     return normalise(out)
+
+
+# --- showing and saying a letter on its own --------------------------------
+
+_SIGN_TO_VOWEL = {0x3E: 0x06, 0x3F: 0x07, 0x40: 0x08, 0x41: 0x09, 0x42: 0x0A, 0x43: 0x0B,
+                  0x46: 0x0E, 0x47: 0x0F, 0x48: 0x10, 0x4A: 0x12, 0x4B: 0x13, 0x4C: 0x14}
+
+
+def kind(unit: str, lang: str) -> str:
+    """'sign' and 'modifier' only exist attached to a letter."""
+    return _kind(unit[0], LANGUAGES[lang].base) or "other"
+
+
+def sayable(unit: str, lang: str) -> str | None:
+    """Text that makes a voice say this letter's sound; None if it has none alone."""
+    base = LANGUAGES[lang].base
+    if kind(unit, lang) == "sign":
+        v = _SIGN_TO_VOWEL.get(ord(unit[0]) - base)
+        if v is None or not unicodedata.name(chr(base + v), ""):
+            return None
+        return chr(base + v)
+    return None if kind(unit, lang) == "modifier" else unit

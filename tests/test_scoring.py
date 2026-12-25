@@ -52,3 +52,8 @@ def test_a_written_aa_still_has_to_be_read():
 
 def test_final_virama_is_not_a_slip():
     assert score("ଫୁଲ", "ଫୁଲ୍", OD).verdict == "correct"
+
+
+def test_extra_final_nasal_is_forgiven_but_a_written_one_must_be_read():
+    assert score("મા", "માં", "gu-IN").verdict == "correct"
+    assert score("ਮਾਂ", "ਮਾ", "pa-IN").verdict == "near"

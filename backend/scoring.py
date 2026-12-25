@@ -8,9 +8,10 @@ judge by the caller instead of being guessed at.
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import asdict, dataclass
 
-from .scripts import normalise, to_devanagari, units, words
+from .scripts import DEVA, LANGUAGES, normalise, to_devanagari, units, words
 
 # Applied to the Devanagari form, so one table covers every script.
 _SAME_EVERYWHERE = str.maketrans({
@@ -94,6 +95,8 @@ def score(target: str, transcript: str, lang: str) -> Result:
             if (lang in _SOFT_FINAL_VOWEL and len(h) > 1 and sound_key(h[-1], lang) == "ा"
                     and to_devanagari(t[-1], lang)[-1:] in _CONSONANTS):
                 h = h[:-1]
+            if len(h) > 1 and sound_key(h[-1], lang) == "ं" and tk[-1] != "ं":
+                h = h[:-1]  # a final vowel is often said, and heard, with a slight nasal
             path = _align(tk, [sound_key(u, lang) for u in h])
             slips = [
                 Slip(t[i] if i is not None else None, h[j] if j is not None else None)
@@ -107,3 +110,46 @@ def score(target: str, transcript: str, lang: str) -> Result:
     sim = max(0.0, 1 - n / max(1, len(t)))
     verdict = "correct" if n == 0 else "near" if n == 1 else "wrong"
     return Result(verdict, heard, slips, round(sim, 3))
+
+
+def score_line(target: str, transcript: str, lang: str) -> list[bool]:
+    """Which words of a line were read. Order is kept; one slip is forgiven in
+    longer words, because running speech blurs more than a single word does."""
+    want, got = words(target, lang), words(transcript, lang)
+
+    def ok(a: str, b: str) -> bool:
+        r = score(a, b, lang)
+        return r.verdict == "correct" or (r.verdict == "near" and len(units(a, lang)) >= 5)
+
+    n, m = len(want), len(got)
+    hit = [[ok(a, b) for b in got] for a in want]
+    best = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            best[i][j] = max(best[i + 1][j], best[i][j + 1], best[i + 1][j + 1] + hit[i][j])
+    out, i, j = [False] * n, 0, 0
+    while i < n and j < m:
+        if hit[i][j] and best[i][j] == best[i + 1][j + 1] + 1:
+            out[i] = True
+            i, j = i + 1, j + 1
+        elif best[i][j] == best[i + 1][j]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
+# Pairs the recogniser tends to "correct", as measured in eval/. A right answer
+# out loud is not proof here, so the app also asks the learner to pick by eye.
+_TWINS = ["कख", "गघ", "चछ", "जझ", "टठ", "डढ", "तथ", "दध", "पफ", "बभ", "णन", "ळल"]
+
+
+def twin(unit: str, lang: str) -> str | None:
+    """The look-again partner of a letter, in the same script."""
+    deva = to_devanagari(unit, lang)
+    base = LANGUAGES[lang].base
+    for a, b in _TWINS:
+        if deva in (a, b):
+            other = chr(ord(b if deva == a else a) - DEVA + base)
+            return other if unicodedata.name(other, "") else None
+    return None

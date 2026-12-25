@@ -10,13 +10,30 @@ Built for the Sarvam Year-End Hackathon 2026. Track: **Learn a New Skill**.
 
 > **Status:** in development, 25 to 30 December 2026.
 
-| Part | State |
+## What it does
+
+1. **Bring a note.** Take a photo, paste text or use the sample.
+2. **Get a short path.** Only the letters your note needs, ordered so that whole words become readable from the first lesson.
+3. **Learn through a script you know.** ଘ is घ. English letters work too.
+4. **Read aloud.** Padhiba tells you which letter slipped: "I heard द, but this letter is ଧ, which is ध."
+5. **Read your note.** It starts blurred and comes into focus as you learn its letters.
+
+If you see ଦୁଧ (milk) and say *khiro*, the everyday Odia word for milk, Padhiba says "Right meaning, different word" and asks you to look at the letters. Fluent speakers do this all the time.
+
+## Sarvam products used
+
+| Product | Job |
 |---|---|
-| Splitting words into letters, 10 languages | Working, tested |
-| Showing a letter through another script | Working, tested |
-| Finding which letter was misread | Working; first accuracy numbers below |
-| Turning a text into short lessons | Working, tested |
-| Photo reading, web app | Next |
+| Document AI | Reads the photo, printed or handwritten |
+| Saaras v4 | Hears the learner, in verbatim mode |
+| Bulbul v4 Flash (v3 for Malayalam) | Says letters, words and lines |
+| Prism | Spots "right meaning, different word", and rejects practice words that are not real |
+| Sarvam 105B | Suggests extra practice words, which code and Prism then filter |
+| Sarvam-Translate and Mayura | Meanings, shown only after the attempt |
+
+## Languages
+
+Odia, Hindi, Bengali, Gujarati, Punjabi, Marathi, Tamil, Telugu, Kannada and Malayalam. In each one, an automated browser run (`eval/e2e.py`) goes from the sample note to the last line, with Bulbul standing in for the reader. Only Odia has been tried with a human voice so far, and the other sample notes still need checking by native readers.
 
 ## How the listening works
 
@@ -45,5 +62,10 @@ uv venv .venv
 uv pip install -r requirements.txt -r requirements-dev.txt
 cp .env.example .env          # then add your key
 uv run --no-project python -m pytest
-uv run --no-project python -m eval.speech_test synth
+(cd frontend && npm ci && npm run build)       # Node 22+
+uv run --no-project uvicorn backend.main:app   # open http://127.0.0.1:8000
 ```
+
+Or with Docker: `docker build -t padhiba . && docker run --env-file .env -p 7860:7860 padhiba`
+
+Photos and recordings are sent to Sarvam for processing and are not stored by Padhiba. Progress stays in your browser. `DAILY_BUDGET_INR` stops all Sarvam calls once the estimated spend for the day is reached.
