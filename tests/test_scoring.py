@@ -1,6 +1,6 @@
 import pytest
 
-from backend.scoring import Slip, score
+from backend.scoring import Slip, score, score_line
 
 OD = "od-IN"
 
@@ -57,3 +57,17 @@ def test_final_virama_is_not_a_slip():
 def test_extra_final_nasal_is_forgiven_but_a_written_one_must_be_read():
     assert score("મા", "માં", "gu-IN").verdict == "correct"
     assert score("ਮਾਂ", "ਮਾ", "pa-IN").verdict == "near"
+
+
+def test_small_words_run_together_in_speech():
+    line = "ମୋ ମା କୁ ଭଲ"
+    for heard in ("ମୋ ମା କୁ ଭଲ", "ମୋ ମାକୁ ଭଲ", "ମୋ ମାଆକୁ ଭଲ", "ମୋ ମା'କୁ ଭଲ", "ମୋମା କୁ ଭଲ"):
+        assert score_line(line, heard, "od-IN") == [True] * 4, heard
+    assert score_line("ବାପା ଘରକୁ", "ବାପା ଘର କୁ", "od-IN") == [True, True]
+
+
+def test_joined_words_do_not_hide_a_skipped_or_wrong_one():
+    assert score_line("ମୋ ମା କୁ ଭଲ", "ମୋ ମା ଭଲ", "od-IN") == [True, True, False, True]
+    assert score_line("ବାପା ଓ ମା", "ବାପା ମା", "od-IN") == [True, False, True]
+    assert score_line("ମୋ ମା କୁ ଭଲ", "ମୋ ମାଖୁ ଭଲ", "od-IN") == [True, False, False, True]
+    assert score_line("घर को", "घर", "hi-IN") == [True, False]

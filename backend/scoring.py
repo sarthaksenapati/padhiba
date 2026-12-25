@@ -25,6 +25,9 @@ _SAME_BY_LANG = {
 }
 
 
+# Full vowels and the sign (as a sound key) that says the same thing.
+_SIGN_OF = {"आ": "ा", "इ": "ि", "ई": "ि", "उ": "ु", "ऊ": "ु", "ए": "े", "ओ": "ो"}
+
 # Languages where a bare final consonant is said with a soft "o". The recogniser
 # often writes that vowel as a long "aa" (ଗଜ comes back as ଗଜା).
 _SOFT_FINAL_VOWEL = {"od-IN", "bn-IN"}
@@ -35,6 +38,17 @@ def sound_key(unit: str, lang: str) -> str:
     if lang in _SAME_BY_LANG:
         deva = deva.translate(_SAME_BY_LANG[lang])
     return deva.translate(_SAME_EVERYWHERE)
+
+
+def _undrawn(us: list[str], lang: str) -> list[str]:
+    """ମାଆ is only ମା said slowly: drop a vowel that repeats the sign before it."""
+    out: list[str] = []
+    for u in us:
+        deva = to_devanagari(u, lang)
+        if out and len(deva) == 1 and _SIGN_OF.get(deva) == sound_key(out[-1], lang):
+            continue
+        out.append(u)
+    return out
 
 
 @dataclass
@@ -82,7 +96,7 @@ def score(target: str, transcript: str, lang: str) -> Result:
     heard_words = words(transcript, lang)
     if not heard_words:
         return Result("silent", normalise(transcript).strip(), [], 0.0)
-    t = units(target, lang)
+    t = _undrawn(units(target, lang), lang)
     tk = [sound_key(u, lang) for u in t]
 
     # People say "um" or repeat themselves: judge the closest run of words.
@@ -91,7 +105,7 @@ def score(target: str, transcript: str, lang: str) -> Result:
     for size in {want, want + 1, 1}:
         for k in range(max(1, len(heard_words) - size + 1)):
             chunk = heard_words[k : k + size]
-            h = [u for w in chunk for u in units(w, lang)]
+            h = _undrawn([u for w in chunk for u in units(w, lang)], lang)
             if (lang in _SOFT_FINAL_VOWEL and len(h) > 1 and sound_key(h[-1], lang) == "ा"
                     and to_devanagari(t[-1], lang)[-1:] in _CONSONANTS):
                 h = h[:-1]
@@ -121,17 +135,33 @@ def score_line(target: str, transcript: str, lang: str) -> list[bool]:
         r = score(a, b, lang)
         return r.verdict == "correct" or (r.verdict == "near" and len(units(a, lang)) >= 5)
 
+    def pair(i: int, j: int) -> tuple[int, int, int]:
+        """(words read, target words used, heard words used), starting at i and j.
+
+        Small words run together in speech: ମା କୁ is heard as ମାକୁ. A joined
+        match must be exact, or a long word would cover for a skipped short one.
+        """
+        if ok(want[i], got[j]):
+            return 1, 1, 1
+        if i + 1 < n and score(want[i] + want[i + 1], got[j], lang).verdict == "correct":
+            return 2, 2, 1
+        if j + 1 < m and score(want[i], got[j] + got[j + 1], lang).verdict == "correct":
+            return 1, 1, 2
+        return 0, 1, 1
+
     n, m = len(want), len(got)
-    hit = [[ok(a, b) for b in got] for a in want]
+    match = [[pair(i, j) for j in range(m)] for i in range(n)]
     best = [[0] * (m + 1) for _ in range(n + 1)]
     for i in range(n - 1, -1, -1):
         for j in range(m - 1, -1, -1):
-            best[i][j] = max(best[i + 1][j], best[i][j + 1], best[i + 1][j + 1] + hit[i][j])
+            hits, di, dj = match[i][j]
+            best[i][j] = max(best[i + 1][j], best[i][j + 1], best[i + di][j + dj] + hits)
     out, i, j = [False] * n, 0, 0
     while i < n and j < m:
-        if hit[i][j] and best[i][j] == best[i + 1][j + 1] + 1:
-            out[i] = True
-            i, j = i + 1, j + 1
+        hits, di, dj = match[i][j]
+        if hits and best[i][j] == best[i + di][j + dj] + hits:
+            out[i : i + di] = [True] * di
+            i, j = i + di, j + dj
         elif best[i][j] == best[i + 1][j]:
             i += 1
         else:
