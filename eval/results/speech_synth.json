@@ -1,0 +1,802 @@
+[
+ {
+  "i": 0,
+  "target": "ଘର",
+  "kind": "right",
+  "said": "ଘର",
+  "mode": "verbatim",
+  "heard": "ଘର",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 0,
+  "target": "ଘର",
+  "kind": "wrong",
+  "said": "ଗର",
+  "mode": "verbatim",
+  "heard": "ଗର",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 1,
+  "target": "ଧାନ",
+  "kind": "right",
+  "said": "ଧାନ",
+  "mode": "verbatim",
+  "heard": "ଧାନ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 1,
+  "target": "ଧାନ",
+  "kind": "wrong",
+  "said": "ଦାନ",
+  "mode": "verbatim",
+  "heard": "ଦାନ",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 2,
+  "target": "ଭାତ",
+  "kind": "right",
+  "said": "ଭାତ",
+  "mode": "verbatim",
+  "heard": "ଭାତ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 2,
+  "target": "ଭାତ",
+  "kind": "wrong",
+  "said": "ବାତ",
+  "mode": "verbatim",
+  "heard": "ବାଟ",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 3,
+  "target": "ପାଣି",
+  "kind": "right",
+  "said": "ପାଣି",
+  "mode": "verbatim",
+  "heard": "ପାଣି",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 3,
+  "target": "ପାଣି",
+  "kind": "wrong",
+  "said": "ପାନି",
+  "mode": "verbatim",
+  "heard": "ପାଣି",
+  "verdict": "correct",
+  "as_said": false
+ },
+ {
+  "i": 4,
+  "target": "ବାପା",
+  "kind": "right",
+  "said": "ବାପା",
+  "mode": "verbatim",
+  "heard": "ବାପା",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 4,
+  "target": "ବାପା",
+  "kind": "wrong",
+  "said": "ବାବା",
+  "mode": "verbatim",
+  "heard": "ବାବା",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 5,
+  "target": "ଆମ୍ବ",
+  "kind": "right",
+  "said": "ଆମ୍ବ",
+  "mode": "verbatim",
+  "heard": "ଆମ୍ବ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 5,
+  "target": "ଆମ୍ବ",
+  "kind": "wrong",
+  "said": "ଆମ",
+  "mode": "verbatim",
+  "heard": "ଆମ",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 6,
+  "target": "ଫୁଲ",
+  "kind": "right",
+  "said": "ଫୁଲ",
+  "mode": "verbatim",
+  "heard": "ଫୁଲ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 6,
+  "target": "ଫୁଲ",
+  "kind": "wrong",
+  "said": "ପୁଲ",
+  "mode": "verbatim",
+  "heard": "କୋଇ",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 7,
+  "target": "ଗଛ",
+  "kind": "right",
+  "said": "ଗଛ",
+  "mode": "verbatim",
+  "heard": "ଗଛ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 7,
+  "target": "ଗଛ",
+  "kind": "wrong",
+  "said": "ଗଜ",
+  "mode": "verbatim",
+  "heard": "ଗଜ",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 8,
+  "target": "ମାଛ",
+  "kind": "right",
+  "said": "ମାଛ",
+  "mode": "verbatim",
+  "heard": "ମାଛ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 8,
+  "target": "ମାଛ",
+  "kind": "wrong",
+  "said": "ମାସ",
+  "mode": "verbatim",
+  "heard": "ମାସ",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 9,
+  "target": "ଦୁଧ",
+  "kind": "right",
+  "said": "ଦୁଧ",
+  "mode": "verbatim",
+  "heard": "ଦୁଧ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 9,
+  "target": "ଦୁଧ",
+  "kind": "wrong",
+  "said": "ଦୁଦ",
+  "mode": "verbatim",
+  "heard": "ଦୁଧ",
+  "verdict": "correct",
+  "as_said": false
+ },
+ {
+  "i": 10,
+  "target": "ଖରା",
+  "kind": "right",
+  "said": "ଖରା",
+  "mode": "verbatim",
+  "heard": "ଖରା",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 10,
+  "target": "ଖରା",
+  "kind": "wrong",
+  "said": "କରା",
+  "mode": "verbatim",
+  "heard": "କରା",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 11,
+  "target": "ବହି",
+  "kind": "right",
+  "said": "ବହି",
+  "mode": "verbatim",
+  "heard": "ବହି",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 11,
+  "target": "ବହି",
+  "kind": "wrong",
+  "said": "ବସି",
+  "mode": "verbatim",
+  "heard": "ବସି",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 12,
+  "target": "ଚିଠି",
+  "kind": "right",
+  "said": "ଚିଠି",
+  "mode": "verbatim",
+  "heard": "ଚିଠି",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 12,
+  "target": "ଚିଠି",
+  "kind": "wrong",
+  "said": "ଚିଟି",
+  "mode": "verbatim",
+  "heard": "ଚିଟି",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 13,
+  "target": "ଝିଅ",
+  "kind": "right",
+  "said": "ଝିଅ",
+  "mode": "verbatim",
+  "heard": "ଝିଅ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 13,
+  "target": "ଝିଅ",
+  "kind": "wrong",
+  "said": "ଜିଅ",
+  "mode": "verbatim",
+  "heard": "ଜିଓ",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 14,
+  "target": "ପିଲା",
+  "kind": "right",
+  "said": "ପିଲା",
+  "mode": "verbatim",
+  "heard": "ପିଲେ",
+  "verdict": "near",
+  "as_said": false
+ },
+ {
+  "i": 14,
+  "target": "ପିଲା",
+  "kind": "wrong",
+  "said": "ପିତା",
+  "mode": "verbatim",
+  "heard": "ପିତା",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 15,
+  "target": "ସକାଳ",
+  "kind": "right",
+  "said": "ସକାଳ",
+  "mode": "verbatim",
+  "heard": "ସକାଳ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 15,
+  "target": "ସକାଳ",
+  "kind": "wrong",
+  "said": "ସକାଲ",
+  "mode": "verbatim",
+  "heard": "ସକାଳ",
+  "verdict": "correct",
+  "as_said": false
+ },
+ {
+  "i": 16,
+  "target": "ରାତି",
+  "kind": "right",
+  "said": "ରାତି",
+  "mode": "verbatim",
+  "heard": "ରାତି",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 16,
+  "target": "ରାତି",
+  "kind": "wrong",
+  "said": "ଜାତି",
+  "mode": "verbatim",
+  "heard": "ଜାତି",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 17,
+  "target": "ଲୁଣ",
+  "kind": "right",
+  "said": "ଲୁଣ",
+  "mode": "verbatim",
+  "heard": "ଲୁଣ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 17,
+  "target": "ଲୁଣ",
+  "kind": "wrong",
+  "said": "ଲୁନ",
+  "mode": "verbatim",
+  "heard": "ଲନ୍",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 18,
+  "target": "ଭାଇ",
+  "kind": "right",
+  "said": "ଭାଇ",
+  "mode": "verbatim",
+  "heard": "ଭାଇ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 18,
+  "target": "ଭାଇ",
+  "kind": "wrong",
+  "said": "ବାଇ",
+  "mode": "verbatim",
+  "heard": "ବାଏ",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 19,
+  "target": "ଡାଳ",
+  "kind": "right",
+  "said": "ଡାଳ",
+  "mode": "verbatim",
+  "heard": "ଡାଳ",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 19,
+  "target": "ଡାଳ",
+  "kind": "wrong",
+  "said": "ଢାଳ",
+  "mode": "verbatim",
+  "heard": "ଢାଳ",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 0,
+  "target": "ଘର",
+  "kind": "right",
+  "said": "ଘର",
+  "mode": "transcribe",
+  "heard": "ଘର।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 0,
+  "target": "ଘର",
+  "kind": "wrong",
+  "said": "ଗର",
+  "mode": "transcribe",
+  "heard": "ଗର।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 1,
+  "target": "ଧାନ",
+  "kind": "right",
+  "said": "ଧାନ",
+  "mode": "transcribe",
+  "heard": "ଧାନ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 1,
+  "target": "ଧାନ",
+  "kind": "wrong",
+  "said": "ଦାନ",
+  "mode": "transcribe",
+  "heard": "ଦାନ।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 2,
+  "target": "ଭାତ",
+  "kind": "right",
+  "said": "ଭାତ",
+  "mode": "transcribe",
+  "heard": "ଭାତ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 2,
+  "target": "ଭାତ",
+  "kind": "wrong",
+  "said": "ବାତ",
+  "mode": "transcribe",
+  "heard": "ବାଟ।",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 3,
+  "target": "ପାଣି",
+  "kind": "right",
+  "said": "ପାଣି",
+  "mode": "transcribe",
+  "heard": "ପାଣି।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 3,
+  "target": "ପାଣି",
+  "kind": "wrong",
+  "said": "ପାନି",
+  "mode": "transcribe",
+  "heard": "ପାଣି।",
+  "verdict": "correct",
+  "as_said": false
+ },
+ {
+  "i": 4,
+  "target": "ବାପା",
+  "kind": "right",
+  "said": "ବାପା",
+  "mode": "transcribe",
+  "heard": "ବାପା।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 4,
+  "target": "ବାପା",
+  "kind": "wrong",
+  "said": "ବାବା",
+  "mode": "transcribe",
+  "heard": "ବାବା।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 5,
+  "target": "ଆମ୍ବ",
+  "kind": "right",
+  "said": "ଆମ୍ବ",
+  "mode": "transcribe",
+  "heard": "ଆମ୍ବ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 5,
+  "target": "ଆମ୍ବ",
+  "kind": "wrong",
+  "said": "ଆମ",
+  "mode": "transcribe",
+  "heard": "ଆମ।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 6,
+  "target": "ଫୁଲ",
+  "kind": "right",
+  "said": "ଫୁଲ",
+  "mode": "transcribe",
+  "heard": "ଫୁଲ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 6,
+  "target": "ଫୁଲ",
+  "kind": "wrong",
+  "said": "ପୁଲ",
+  "mode": "transcribe",
+  "heard": "କୋଇ?",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 7,
+  "target": "ଗଛ",
+  "kind": "right",
+  "said": "ଗଛ",
+  "mode": "transcribe",
+  "heard": "ଗଛ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 7,
+  "target": "ଗଛ",
+  "kind": "wrong",
+  "said": "ଗଜ",
+  "mode": "transcribe",
+  "heard": "ଗଜ।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 8,
+  "target": "ମାଛ",
+  "kind": "right",
+  "said": "ମାଛ",
+  "mode": "transcribe",
+  "heard": "ମାଛ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 8,
+  "target": "ମାଛ",
+  "kind": "wrong",
+  "said": "ମାସ",
+  "mode": "transcribe",
+  "heard": "ମାସ।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 9,
+  "target": "ଦୁଧ",
+  "kind": "right",
+  "said": "ଦୁଧ",
+  "mode": "transcribe",
+  "heard": "ଦୁଧ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 9,
+  "target": "ଦୁଧ",
+  "kind": "wrong",
+  "said": "ଦୁଦ",
+  "mode": "transcribe",
+  "heard": "ଦୁଧ।",
+  "verdict": "correct",
+  "as_said": false
+ },
+ {
+  "i": 10,
+  "target": "ଖରା",
+  "kind": "right",
+  "said": "ଖରା",
+  "mode": "transcribe",
+  "heard": "ଖରା।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 10,
+  "target": "ଖରା",
+  "kind": "wrong",
+  "said": "କରା",
+  "mode": "transcribe",
+  "heard": "କରା।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 11,
+  "target": "ବହି",
+  "kind": "right",
+  "said": "ବହି",
+  "mode": "transcribe",
+  "heard": "ବହି।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 11,
+  "target": "ବହି",
+  "kind": "wrong",
+  "said": "ବସି",
+  "mode": "transcribe",
+  "heard": "ବସି।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 12,
+  "target": "ଚିଠି",
+  "kind": "right",
+  "said": "ଚିଠି",
+  "mode": "transcribe",
+  "heard": "ଚିଠି।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 12,
+  "target": "ଚିଠି",
+  "kind": "wrong",
+  "said": "ଚିଟି",
+  "mode": "transcribe",
+  "heard": "ଚିଟି।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 13,
+  "target": "ଝିଅ",
+  "kind": "right",
+  "said": "ଝିଅ",
+  "mode": "transcribe",
+  "heard": "ଝିଅ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 13,
+  "target": "ଝିଅ",
+  "kind": "wrong",
+  "said": "ଜିଅ",
+  "mode": "transcribe",
+  "heard": "ଜିଓ।",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 14,
+  "target": "ପିଲା",
+  "kind": "right",
+  "said": "ପିଲା",
+  "mode": "transcribe",
+  "heard": "ପିଲେ",
+  "verdict": "near",
+  "as_said": false
+ },
+ {
+  "i": 14,
+  "target": "ପିଲା",
+  "kind": "wrong",
+  "said": "ପିତା",
+  "mode": "transcribe",
+  "heard": "ପିତା।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 15,
+  "target": "ସକାଳ",
+  "kind": "right",
+  "said": "ସକାଳ",
+  "mode": "transcribe",
+  "heard": "ସକାଳ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 15,
+  "target": "ସକାଳ",
+  "kind": "wrong",
+  "said": "ସକାଲ",
+  "mode": "transcribe",
+  "heard": "ସକାଳ।",
+  "verdict": "correct",
+  "as_said": false
+ },
+ {
+  "i": 16,
+  "target": "ରାତି",
+  "kind": "right",
+  "said": "ରାତି",
+  "mode": "transcribe",
+  "heard": "ରାତି।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 16,
+  "target": "ରାତି",
+  "kind": "wrong",
+  "said": "ଜାତି",
+  "mode": "transcribe",
+  "heard": "ଜାତି।",
+  "verdict": "near",
+  "as_said": true
+ },
+ {
+  "i": 17,
+  "target": "ଲୁଣ",
+  "kind": "right",
+  "said": "ଲୁଣ",
+  "mode": "transcribe",
+  "heard": "ଲୁଣ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 17,
+  "target": "ଲୁଣ",
+  "kind": "wrong",
+  "said": "ଲୁନ",
+  "mode": "transcribe",
+  "heard": "ଲନ୍।",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 18,
+  "target": "ଭାଇ",
+  "kind": "right",
+  "said": "ଭାଇ",
+  "mode": "transcribe",
+  "heard": "ଭାଇ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 18,
+  "target": "ଭାଇ",
+  "kind": "wrong",
+  "said": "ବାଇ",
+  "mode": "transcribe",
+  "heard": "ବାଏ।",
+  "verdict": "wrong",
+  "as_said": false
+ },
+ {
+  "i": 19,
+  "target": "ଡାଳ",
+  "kind": "right",
+  "said": "ଡାଳ",
+  "mode": "transcribe",
+  "heard": "ଡାଳ।",
+  "verdict": "correct",
+  "as_said": true
+ },
+ {
+  "i": 19,
+  "target": "ଡାଳ",
+  "kind": "wrong",
+  "said": "ଢାଳ",
+  "mode": "transcribe",
+  "heard": "ଢାଳ।",
+  "verdict": "near",
+  "as_said": true
+ }
+]

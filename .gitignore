@@ -16,3 +16,6 @@ dist/
 
 # runtime
 .cache/
+
+# any other env file, including mistyped names
+*.env

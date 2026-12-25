@@ -54,7 +54,9 @@ class Spend:
             t = self.today()
             t[product] = round(t.get(product, 0) + rupees, 5)
             CACHE.mkdir(parents=True, exist_ok=True)
-            self._file().write_text(json.dumps(t))
+            tmp = self._file().with_suffix(f".{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(t))
+            os.replace(tmp, self._file())  # a reader never sees a half-written file
 
 
 spend = Spend()

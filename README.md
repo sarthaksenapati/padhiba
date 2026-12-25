@@ -14,8 +14,9 @@ Built for the Sarvam Year-End Hackathon 2026. Track: **Learn a New Skill**.
 |---|---|
 | Splitting words into letters, 10 languages | Working, tested |
 | Showing a letter through another script | Working, tested |
-| Finding which letter was misread | Working on text, tested; accuracy on real speech is being measured |
-| Lessons, photo reading, web app | Next |
+| Finding which letter was misread | Working; first accuracy numbers below |
+| Turning a text into short lessons | Working, tested |
+| Photo reading, web app | Next |
 
 ## How the listening works
 
@@ -24,6 +25,15 @@ Speech recognisers like to turn a slip into the nearest real word, which would t
 - Saaras runs in `verbatim` mode and is never told which word to expect.
 - Letters that sound alike in the language count as the same (ଯ and ଜ in Odia).
 - `eval/` measures how often a misreading is caught, using words said correctly and with one letter wrong.
+
+### First numbers (25 Dec, 20 Odia words)
+
+| Speaker | Correct readings accepted | One-letter misreadings caught |
+|---|---|---|
+| Me, laptop microphone | 18 of 20 | 14 of 20 |
+| Bulbul (synthetic voice) | 19 of 20 | 17 of 20 |
+
+This is one person and a small set, and I have not yet checked by ear that every clip contains the word I meant to say. The slips that get through are close sounds such as ଣ/ନ, ଳ/ଲ and ଧ/ଦ. A larger, checked set will replace this table. Details are in `eval/results/`.
 
 ## Setup
 
