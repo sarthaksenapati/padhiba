@@ -53,7 +53,7 @@ export const api = {
     call<{ read: boolean[] }>("/api/check-line", form(clip, { target, lang })).then((r) => r.read),
   async readPhoto(file: File, lang: string, handwritten: boolean): Promise<string> {
     const f = new FormData();
-    f.append("file", file);
+    f.append("file", await shrink(file), "note.jpg");
     f.append("lang", lang);
     f.append("handwritten", String(handwritten));
     const { job } = await call<{ job: string }>("/api/photo", { method: "POST", body: f });
@@ -67,6 +67,23 @@ export const api = {
     throw new Error("Reading the photo is taking too long. Try again.");
   },
 };
+
+/** Phone photos are huge. 2000 px is plenty for reading, and drawing the photo
+ *  also turns it the right way up and drops its location data. */
+async function shrink(file: File): Promise<Blob> {
+  const img = await createImageBitmap(file).catch(() => {
+    throw new Error("This photo could not be opened. Use a JPG or PNG.");
+  });
+  const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("This photo could not be prepared. Try another."))), "image/jpeg", 0.88));
+}
 
 let playing: HTMLAudioElement | null = null;
 export function say(text: string, lang: string): Promise<void> {

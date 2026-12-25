@@ -21,7 +21,8 @@ from .scripts import bridge
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
-CACHE = Path(os.getenv("PADHIBA_CACHE", ROOT / ".cache"))
+# Vercel only lets a function write to /tmp.
+CACHE = Path(os.getenv("PADHIBA_CACHE") or ("/tmp/padhiba" if os.getenv("VERCEL") else ROOT / ".cache"))
 
 STT_MODEL = "saaras:v4"
 TTS_MODEL = "bulbul:v4-flash"

@@ -70,6 +70,7 @@ def test_budget_and_rate_limit(api, monkeypatch):
     monkeypatch.setattr(sarvam, "client", lambda: type("C", (), {"text": type("T", (), {"translate": None})})())
     assert api.get("/api/meaning", params={"text": "ଘଘଘଘ", "lang": OD}).status_code == 503
     codes = [api.get("/api/photo/none", params={"lang": OD}).status_code for _ in range(61)]
+    assert codes[0] == 404
     assert codes[-1] == 429
 
 

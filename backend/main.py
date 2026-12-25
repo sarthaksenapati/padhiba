@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import time
+import uuid
 from collections import defaultdict, deque
 from pathlib import Path
 
@@ -23,7 +24,7 @@ app = FastAPI(title="Padhiba", docs_url=None, redoc_url=None, openapi_url=None)
 
 MAX_TEXT = 600
 REAL_WORD = 0.85  # Prism scored 12 junk strings at 0.73 or less and 13 of 14 real words above 0.85
-MAX_IMAGE = 8 * 1024 * 1024
+MAX_IMAGE = 4 * 1024 * 1024  # the app shrinks photos first; Vercel stops at 4.5 MB
 MAX_AUDIO = 2 * 1024 * 1024
 IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png"}
 AUDIO_TYPES = {"audio/webm": "webm", "audio/mp4": "mp4", "audio/ogg": "ogg", "audio/wav": "wav", "audio/x-wav": "wav", "audio/mpeg": "mp3"}
@@ -31,7 +32,6 @@ AUDIO_TYPES = {"audio/webm": "webm", "audio/mp4": "mp4", "audio/ogg": "ogg", "au
 LIMIT_SCALE = float(os.getenv("PADHIBA_LIMIT_SCALE") or 1)  # raise for automated tests
 
 _hits: dict[tuple[str, str], deque] = defaultdict(deque)
-_jobs: dict[str, float] = {}
 
 
 def limit(req: Request, name: str, count: int, seconds: int) -> None:
@@ -95,9 +95,8 @@ def photo(req: Request, file: UploadFile = File(), lang: str = Form(), handwritt
         raise HTTPException(415, "Use a JPG or PNG photo.")
     data = file.file.read(MAX_IMAGE + 1)
     if len(data) > MAX_IMAGE:
-        raise HTTPException(413, "That photo is over 8 MB. Use a smaller one.")
+        raise HTTPException(413, "That photo is over 4 MB. Use a smaller one.")
     job = sarvam.start_reading(data, "note." + IMAGE_TYPES[file.content_type], file.content_type, lang, handwritten)
-    _jobs[job] = time.monotonic()
     return {"job": job}
 
 
@@ -105,7 +104,9 @@ def photo(req: Request, file: UploadFile = File(), lang: str = Form(), handwritt
 def photo_result(req: Request, job: str, lang: str):
     limit(req, "poll", 60, 60)
     check_lang(lang)
-    if job not in _jobs:
+    try:
+        uuid.UUID(job)  # unguessable, and the only thing that identifies a photo
+    except ValueError:
         raise HTTPException(404, "That photo is no longer here. Add it again.")
     state, text = sarvam.reading_result(job)
     if state == "done" and not words(text, lang):
