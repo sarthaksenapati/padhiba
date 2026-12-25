@@ -28,12 +28,13 @@ Speech recognisers like to turn a slip into the nearest real word, which would t
 
 ### First numbers (25 Dec, 20 Odia words)
 
-| Speaker | Correct readings accepted | One-letter misreadings caught |
+| | My voice, laptop microphone | Bulbul (synthetic voice) |
 |---|---|---|
-| Me, laptop microphone | 18 of 20 | 14 of 20 |
-| Bulbul (synthetic voice) | 19 of 20 | 17 of 20 |
+| Correct readings accepted | 22 of 23 (95% CI 79 to 99%) | 19 of 20 (76 to 99%) |
+| Misread letters caught | 13 of 15 (62 to 96%) | 17 of 20 (64 to 95%) |
+| A different word said, rejected | 2 of 2 | - |
 
-This is one person and a small set, and I have not yet checked by ear that every clip contains the word I meant to say. The slips that get through are close sounds such as ଣ/ନ, ଳ/ଲ and ଧ/ଦ. A larger, checked set will replace this table. Details are in `eval/results/`.
+I listened back to all 40 of my clips and labelled what I had really said. As a fluent speaker I had sometimes said the right word when the prompt was a deliberate misreading, so the groups are uneven. This is one person and a small set, so read it as a first signal. The slips that get through are close sounds such as ଧ/ଦ and ଭ/ବ. Run `python -m eval.speech_test rescore` to reproduce it without any API calls.
 
 ## Setup
 

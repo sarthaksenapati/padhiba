@@ -4,7 +4,10 @@
   python -m eval.speech_test human    clips recorded with eval/recorder.py
 
 Each target word is said correctly and with one letter wrong. We need correct
-readings accepted and misreadings rejected.
+readings accepted and misreadings rejected. For the human clips, what counts is
+the word heard on playback (eval/speech_labels.json), not the word prompted.
+
+  python -m eval.speech_test rescore  score the saved transcripts again, no API calls
 """
 
 import json
@@ -45,7 +48,39 @@ def run(job):
             "verdict": score(target, heard, LANG).verdict, "as_said": score(said, heard, LANG).verdict == "correct"}
 
 
+def wilson(k: int, n: int) -> str:
+    """95% interval that stays sensible for small n."""
+    if not n:
+        return "n/a"
+    z, p = 1.96, k / n
+    mid, half = p + z * z / (2 * n), z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5
+    return f"{k}/{n} ({p:.0%}, 95% CI {(mid - half) / (1 + z * z / n):.0%} to {(mid + half) / (1 + z * z / n):.0%})"
+
+
+def report(source: str, rows: list[dict]) -> None:
+    f = HERE / "speech_labels.json"
+    labels = json.loads(f.read_text("utf8")) if source == "human" and f.exists() else {}
+    for r in rows:
+        r["verdict"] = score(r["target"], r["heard"], LANG).verdict
+        r["truth"] = labels.get(f"{r['i']:02d}-{r['kind']}", r["kind"])
+    for mode in MODES:
+        rs = [r for r in rows if r["mode"] == mode]
+        by = {k: [r for r in rs if r["truth"] == k] for k in ("right", "wrong", "other")}
+        print(f"\n== {source} / {mode}")
+        print("correct readings accepted :", wilson(sum(r["verdict"] == "correct" for r in by["right"]), len(by["right"])))
+        print("misread letters caught    :", wilson(sum(r["verdict"] != "correct" for r in by["wrong"]), len(by["wrong"])))
+        if by["other"]:
+            print("different words rejected  :", wilson(sum(r["verdict"] != "correct" for r in by["other"]), len(by["other"])))
+        for r in rs:
+            if (r["verdict"] == "correct") != (r["truth"] == "right"):
+                print(f"  !! {r['truth']:5} target {r['target']}  heard {r['heard']!r}  -> {r['verdict']}")
+
+
 def main(source: str) -> None:
+    if source == "rescore":
+        for s in ("human", "synth"):
+            report(s, json.loads((HERE / "results" / f"speech_{s}.json").read_text("utf8")))
+        return
     pairs = json.loads((HERE / "speech_pairs.json").read_text("utf8"))
     jobs = [(source, i, t, kind, said, mode) for mode in MODES for i, (t, bad) in enumerate(pairs)
             for kind, said in (("right", t), ("wrong", bad))]
@@ -53,17 +88,7 @@ def main(source: str) -> None:
         rows = [r for r in ex.map(run, jobs) if r]
     if not rows:
         sys.exit(f"No clips in {CLIPS}. Record them first: python eval/recorder.py")
-    for mode in MODES:
-        rs = [r for r in rows if r["mode"] == mode]
-        right = [r for r in rs if r["kind"] == "right"]
-        wrong = [r for r in rs if r["kind"] == "wrong"]
-        print(f"\n== {source} / {mode}")
-        print(f"correct readings accepted : {sum(r['verdict'] == 'correct' for r in right)}/{len(right)}")
-        print(f"misreadings caught        : {sum(r['verdict'] != 'correct' for r in wrong)}/{len(wrong)}")
-        print(f"heard exactly as said     : {sum(r['as_said'] for r in rs)}/{len(rs)}")
-        for r in rs:
-            ok = (r["verdict"] == "correct") == (r["kind"] == "right")
-            print(f"  {'  ' if ok else '!!'} {r['kind']:5} target {r['target']}  said {r['said']}  heard {r['heard']!r}  -> {r['verdict']}")
+    report(source, rows)
     out = HERE / "results" / f"speech_{source}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(rows, ensure_ascii=False, indent=1), "utf8")

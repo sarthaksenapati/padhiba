@@ -76,7 +76,7 @@ def labels():
 
 @app.post("/label/{cid}/{value}")
 def label(cid: str, value: str):
-    if cid not in {x["id"] for x in items("speech")} or value not in ("right", "wrong", "other"):
+    if cid not in {x["id"] for x in items("speech")} or value not in ("right", "wrong", "other", "unsure"):
         raise HTTPException(404)
     d = labels() | {cid: value}
     (OUT / "speech_labels.json").write_text(json.dumps(d, indent=1), "utf8")
@@ -88,17 +88,22 @@ def review():
     """Blind check: which word is on the clip? Neither the prompt nor the
     recogniser's answer is shown, so the label is the listener's own."""
     pairs = json.loads((ROOT / "eval/speech_pairs.json").read_text("utf8"))
-    qs = [{"id": f"{i:02d}-{k}", "a": bridge(t, "od-IN", "hi-IN"), "b": bridge(b, "od-IN", "hi-IN")}
+    qs = [{"id": f"{i:02d}-{k}", "a": sound(t), "b": sound(b)}
           for k in ("wrong", "right") for i, (t, b) in enumerate(pairs)]
     qs.sort(key=lambda q: hash_order(q["id"]))
     return """<!doctype html><meta charset=utf8><title>Listen back</title>
 <style>body{font:18px system-ui;max-width:640px;margin:8vh auto;text-align:center}button{font:inherit;font-size:30px;padding:16px 26px;margin:8px;border-radius:10px;border:1px solid #888;background:#fff;cursor:pointer}.m{color:#555}</style>
-<h2>Which word do you hear?</h2><p><audio id=a controls autoplay></audio></p><p id=b></p><p id=n class=m></p>
+<h2>Which sound do you hear?</h2><p class=m>These are Odia sounds in English letters. Ignore the meaning.<br>Capital letters are the heavy sounds: N as in paaNi, L as in sakaaLa, T and D with the tongue curled back.</p><p><audio id=a controls autoplay></audio></p><p id=b></p><p id=n class=m></p>
 <script>const q=__Q__;let i=0,done={};const $=x=>document.getElementById(x);
 function show(){while(i<q.length&&done[q[i].id])i++;if(i>=q.length){$('b').textContent='All done, thank you.';$('n').textContent='';$('a').hidden=true;return}
-$('a').src='/audio/'+q[i].id;$('b').innerHTML='';for(const [v,t] of [['right',q[i].a],['wrong',q[i].b],['other','Something else']]){const e=document.createElement('button');e.textContent=t;e.onclick=async()=>{const r=await fetch(`/label/${q[i].id}/${v}`,{method:'POST'});if(r.ok){i++;show()}};$('b').append(e)}
+$('a').src='/audio/'+q[i].id;$('b').innerHTML='';for(const [v,t] of [['right',q[i].a],['wrong',q[i].b],['other','I said a different word'],['unsure','Can\\'t tell']]){const e=document.createElement('button');e.textContent=t;e.onclick=async()=>{const r=await fetch(`/label/${q[i].id}/${v}`,{method:'POST'});if(r.ok){i++;show()}};$('b').append(e)}
 $('n').textContent=(i+1)+' of '+q.length}
 fetch('/labels').then(r=>r.json()).then(d=>{done=d;show()})</script>""".replace("__Q__", json.dumps(qs, ensure_ascii=False))
+
+
+def sound(word: str) -> str:
+    """Plain English spelling, with capitals for the retroflex sounds."""
+    return bridge(word, "od-IN", "latin").translate(str.maketrans("ṭḍṇḷ", "TDNL"))
 
 
 def hash_order(cid: str) -> str:

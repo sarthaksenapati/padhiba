@@ -17,14 +17,20 @@ _SAME_EVERYWHERE = str.maketrans({
     "ी": "ि", "ू": "ु", "ई": "इ", "ऊ": "उ", "ँ": "ं",
     "ॆ": "े", "ॊ": "ो", "ऎ": "ए", "ऒ": "ओ", "ष": "श",
 })
+_CONSONANTS = {chr(c) for c in [*range(0x0915, 0x093A), 0x093C]}
 _SAME_BY_LANG = {
     "od-IN": str.maketrans({"श": "स", "ष": "स", "व": "ब"}),
     "bn-IN": str.maketrans({"ष": "श", "स": "श", "ण": "न", "व": "ब"}),
 }
 
 
+# Languages where a bare final consonant is said with a soft "o". The recogniser
+# often writes that vowel as a long "aa" (ଗଜ comes back as ଗଜା).
+_SOFT_FINAL_VOWEL = {"od-IN", "bn-IN"}
+
+
 def sound_key(unit: str, lang: str) -> str:
-    deva = to_devanagari(unit, lang)
+    deva = to_devanagari(unit, lang).rstrip("\u094d")
     if lang in _SAME_BY_LANG:
         deva = deva.translate(_SAME_BY_LANG[lang])
     return deva.translate(_SAME_EVERYWHERE)
@@ -85,6 +91,9 @@ def score(target: str, transcript: str, lang: str) -> Result:
         for k in range(max(1, len(heard_words) - size + 1)):
             chunk = heard_words[k : k + size]
             h = [u for w in chunk for u in units(w, lang)]
+            if (lang in _SOFT_FINAL_VOWEL and len(h) > 1 and sound_key(h[-1], lang) == "ा"
+                    and to_devanagari(t[-1], lang)[-1:] in _CONSONANTS):
+                h = h[:-1]
             path = _align(tk, [sound_key(u, lang) for u in h])
             slips = [
                 Slip(t[i] if i is not None else None, h[j] if j is not None else None)

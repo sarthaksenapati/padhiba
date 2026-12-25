@@ -38,3 +38,17 @@ def test_nothing_usable_heard(heard):
 
 def test_correction_after_a_misread_counts():
     assert score("ଧାନ", "ଦାନ ଧାନ", OD).verdict == "correct"
+
+
+def test_soft_final_vowel_written_as_aa():
+    assert score("ଗଛ", "ଗଛା", OD).verdict == "correct"
+    assert score("ଡାଳ", "ଡାଲା", OD).slips == [Slip("ଳ", "ଲ")]
+    assert score("ଝିଅ", "ଜିଆ", OD).verdict != "correct"
+
+
+def test_a_written_aa_still_has_to_be_read():
+    assert score("ପିଲା", "ପିଲ", OD).verdict == "near"
+
+
+def test_final_virama_is_not_a_slip():
+    assert score("ଫୁଲ", "ଫୁଲ୍", OD).verdict == "correct"
